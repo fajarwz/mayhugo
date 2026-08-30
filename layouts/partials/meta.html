@@ -48,8 +48,8 @@
 <meta property="og:site_name" content="{{ .Site.Title }}" />
 <meta property="og:image:secure_url" itemprop="image" content="{{ $ogimagewa.Permalink }}" /> 
 <meta property="og:image:type" content="image/jpg" />
-<meta property="og:image:width" content="256">
-<meta property="og:image:height" content="256">
+<!-- Open Graph image dimensions removed - let platforms determine from actual image -->
+<!-- Previously hardcoded 256x256 forced small square preview in LinkedIn/WhatsApp -->
 {{ $link := findRE "blog/.*" .Permalink }}
 <meta property="og:type" content="{{ if gt (len $link) 0 }}article{{ else }}website{{ end }}" />
 <meta property="og:updated_time" content="{{ .Lastmod.Unix }}" />
