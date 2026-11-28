@@ -7,10 +7,10 @@
         {{- partial "meta.html" . -}}
         {{- partial "links.html" . -}}
     </head>
-    <body id="body" class="grid min-h-screen grid-cols-1 grid-rows-[auto_1fr_auto] no-transition">
+    <body id="body" class="grid min-h-screen grid-cols-1 grid-rows-[1fr_auto] no-transition">
         {{- partial "gtm-noscript.html" . -}}
         {{- partial "header.html" . -}}
-        <main class="min-w-0">
+        <main class="min-w-0 pt-[72px]">
         {{- block "main" . }}{{- end }}
         </main>
         {{- partial "footer.html" . -}}
