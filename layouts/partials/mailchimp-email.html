@@ -2,7 +2,7 @@
 <!-- Begin Mailchimp Signup Form -->
 <div id="mc_embed_signup" class="card mb-4 w-full p-6 md:p-8">
   <h2 class="mb-2 text-2xl font-extrabold">Subscribe</h2>
-  <p class="mb-5 max-w-md text-sm text-ink-dim">
+  <p class="mb-5 text-sm text-ink-dim">
     {{ if isset $site.Params "mailchimp_copywriting" }}{{ $site.Params.mailchimp_copywriting }}{{ else }}Subscribe to my newsletter for more updates.{{ end }}
   </p>
   <form action="{{ $site.Params.mailchimp_url }}{{- if $site.Params.mailchimp_detect_page -}} &SIGNUP={{ .Permalink }} {{- end -}}" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" target="_self">

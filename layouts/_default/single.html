@@ -76,7 +76,7 @@
         <div class="text-lg font-bold text-ink">{{ $site.Author.name }}</div>
       </div>
     </div>
-    <p class="mb-5 max-w-md text-sm text-ink-dim">{{ $site.Author.description }}</p>
+    <p class="mb-5 text-sm text-ink-dim">{{ $site.Author.description }}</p>
     <div class="flex flex-wrap items-center gap-3">
       {{- if isset $site.Author "email" }}
         <a href="mailto:{{ $site.Author.email }}" class="btn-secondary !px-4 !py-2 !text-xs"><i data-feather="mail" class="h-3.5 w-3.5"></i> Email me</a>
