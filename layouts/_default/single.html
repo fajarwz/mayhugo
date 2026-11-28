@@ -46,11 +46,11 @@
   <div class="wrap mx-auto mt-10 max-w-3xl">
     {{ if (gt .WordCount 100) }}
     <div class="toc-container sticky top-[76px] z-[5] mb-8">
-      <button type="button" aria-expanded="false" class="collapsible glass-panel flex w-full cursor-pointer items-center justify-between rounded-xl px-5 py-3 text-left text-sm font-bold text-ink transition-colors hover:bg-primary/10" style="background-color: var(--glass-strong);">
+      <button type="button" aria-expanded="false" class="collapsible glass-panel flex w-full cursor-pointer items-center justify-between rounded-xl px-5 py-3 text-left text-sm font-bold text-ink transition-colors hover:bg-primary/10">
         <span class="m-0 flex items-center gap-2"><i data-feather="list" class="h-4 w-4"></i> Table of contents</span>
         <i data-feather="plus" class="h-4 w-4"></i>
       </button>
-      <div class="glass-panel absolute inset-x-0 top-full mt-1.5 hidden max-h-[60vh] overflow-y-auto rounded-xl px-5 py-2" style="background-color: var(--glass-strong);">
+      <div class="glass-panel absolute inset-x-0 top-full mt-1.5 hidden max-h-[60vh] overflow-y-auto rounded-xl px-5 py-2">
         {{ .TableOfContents }}
       </div>
     </div>

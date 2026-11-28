@@ -614,8 +614,8 @@ a {
 .glass-panel {
   border: 1px solid var(--hairline);
   background-color: var(--glass);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
   box-shadow: var(--shadow-panel);
 }
 
@@ -1974,7 +1974,7 @@ a:hover > .tag-pill {
   --success: 48 164 108;
   --accent: 110 86 207;
   --on-accent: 255 255 255;
-  --glass: rgb(255 255 255 / 0.72);
+  --glass: rgb(255 255 255 / 0.5);
   --glass-strong: rgb(255 255 255 / 0.9);
   --hairline: rgb(23 21 31 / 0.12);
   --hover-glass: rgb(110 86 207 / 0.08);
@@ -1996,7 +1996,7 @@ a:hover > .tag-pill {
   --primary: 160 140 240;
   --primary-ink: 196 182 252;
   --success: 74 200 140;
-  --glass: rgb(28 25 42 / 0.66);
+  --glass: rgb(28 25 42 / 0.45);
   --glass-strong: rgb(28 25 42 / 0.9);
   --hairline: rgb(255 255 255 / 0.12);
   --hover-glass: rgb(160 140 240 / 0.14);

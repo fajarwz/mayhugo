@@ -1,7 +1,7 @@
 {{ $site := .Site }}
 {{ $page := . }}
 <header id="nav" class="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-5">
-    <div class="glass-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 rounded-2xl px-3 py-2 md:px-4" style="background-color: var(--glass-strong);">
+    <div class="glass-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 rounded-2xl px-3 py-2 md:px-4">
         <a href="{{ "/" | relURL }}" class="flex items-center gap-2.5 rounded-xl py-1 pr-2 text-ink no-underline hover:text-ink">
             {{ with resources.Get ($site.Params.pp) }}
                 {{ $brand := .Resize "72x72 webp" }}
