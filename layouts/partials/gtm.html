@@ -1,11 +1,29 @@
 {{ if hugo.IsProduction }}
   {{ with .Site.Params.gtm_id }}
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','{{ . }}');</script>
+    <!-- Google Tag Manager, loaded on the first visitor interaction (scroll, move, tap, key).
+         This keeps ad and tracking scripts off the initial load. Tags still fire once it loads. -->
+    <script>
+    (function (w, d, l, i) {
+      var started = false;
+      var events = ['scroll', 'mousemove', 'pointerdown', 'touchstart', 'keydown'];
+
+      function start() {
+        if (started) return;
+        started = true;
+        events.forEach(function (e) { w.removeEventListener(e, start); });
+
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+        var s = d.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + (l !== 'dataLayer' ? '&l=' + l : '');
+        d.head.appendChild(s);
+      }
+
+      events.forEach(function (e) { w.addEventListener(e, start, { passive: true }); });
+    })(window, document, 'dataLayer', '{{ . }}');
+    </script>
     <!-- End Google Tag Manager -->
   {{ end }}
 {{ end }}

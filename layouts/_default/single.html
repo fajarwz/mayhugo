@@ -9,7 +9,7 @@
       <ul class="m-0 mb-5 flex list-none flex-wrap justify-center gap-1.5 p-0">
         {{ range . }}
           {{ with $.Site.GetPage (printf "/tags/%s" (. | urlize)) }}
-            <li><a href="{{ .Permalink }}" title="{{ .Title }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
+            <li><a href="{{ .Permalink }}" title="{{ .Title }}" aria-label="Posts tagged {{ .Title }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
           {{ end }}
         {{ end }}
       </ul>
@@ -32,11 +32,11 @@
     <div class="overflow-hidden rounded-2xl" style="border: 1px solid var(--hairline); box-shadow: var(--shadow-panel);">
       {{ with .Resources.GetMatch (.Params.featured_image | default "none-x") }}
         {{ $thumb := .Resize "1100x webp" }}
-        <img data-src="{{ $thumb.Permalink }}" class="lozad w-full" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+        <img src="{{ $thumb.RelPermalink }}" fetchpriority="high" decoding="async" class="h-auto w-full" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
       {{ else }}
         {{ with resources.Get $site.Params.default_image }}
           {{ $thumb := .Fill "1100x500 webp" }}
-          <img data-src="{{ $thumb.Permalink }}" class="lozad w-full object-cover" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+          <img src="{{ $thumb.RelPermalink }}" fetchpriority="high" decoding="async" class="h-auto w-full object-cover" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
         {{ end }}
       {{ end }}
     </div>
@@ -82,7 +82,7 @@
         <a href="mailto:{{ $site.Author.email }}" class="btn-secondary !px-4 !py-2 !text-xs"><i data-feather="mail" class="h-3.5 w-3.5"></i> Email me</a>
       {{- end }}
       {{ if and $site.Params.donationEnabled $site.Params.githubSponsors }}
-        <iframe src="https://github.com/sponsors/{{ $site.Params.githubSponsors }}/button" title="Sponsor {{ $site.Params.githubSponsors }}" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+        <a href="https://github.com/sponsors/{{ $site.Params.githubSponsors }}" target="_blank" rel="noopener" class="btn-secondary !px-4 !py-2 !text-xs"><i data-feather="heart" class="h-3.5 w-3.5"></i> Sponsor</a>
       {{ end }}
     </div>
   </div>
@@ -154,7 +154,7 @@
       <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-ink-dim">Browse by tag</h3>
       <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
         {{ range . }}
-          <li><a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" class="no-underline">{{ partial "badges/tag.html" .Page.Title }}</a></li>
+          <li><a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" aria-label="Posts tagged {{ .Page.Title }}" class="no-underline">{{ partial "badges/tag.html" .Page.Title }}</a></li>
         {{ end }}
       </ul>
     </div>

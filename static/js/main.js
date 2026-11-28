@@ -52,7 +52,7 @@ function displayResults (results, store) {
               ${(function() {
                 let html = '';
                 for (let i = 0; i < item.tagName.length; i++) {
-                  html += `<li><a href="${item.tagUrl[i]}" title="${item.tagName[i]}" class="no-underline"><span class="tag-pill">${item.tagName[i]}</span></a></li>`;
+                  html += `<li><a href="${item.tagUrl[i]}" title="${item.tagName[i]}" aria-label="Posts tagged ${item.tagName[i]}" class="no-underline"><span class="tag-pill">${item.tagName[i]}</span></a></li>`;
                 }
                 return html;
               })()}

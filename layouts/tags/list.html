@@ -7,7 +7,7 @@
       <ul class="m-0 flex list-none flex-wrap gap-2.5 p-0">
         {{ range .Pages.ByTitle }}
           <li>
-            <a href="{{ .RelPermalink }}" class="card is-link inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-ink no-underline">
+            <a href="{{ .RelPermalink }}" aria-label="Posts tagged {{ .Title }}" class="card is-link inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-ink no-underline">
               {{ .Title }}
               <span class="rounded-md px-1.5 text-xs font-bold text-primary-ink" style="background-color: rgb(var(--primary) / 0.12);">{{ len .Pages }}</span>
             </a>

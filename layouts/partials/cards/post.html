@@ -25,7 +25,7 @@
     <ul class="relative z-10 m-0 mb-3 flex list-none flex-wrap gap-1.5 p-0">
       {{ range first 3 . }}
         {{ with $site.GetPage (printf "/tags/%s" (. | urlize)) }}
-          <li><a href="{{ .Permalink }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
+          <li><a href="{{ .Permalink }}" aria-label="Posts tagged {{ .Title }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
         {{ end }}
       {{ end }}
     </ul>
