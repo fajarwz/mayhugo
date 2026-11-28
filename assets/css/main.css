@@ -1149,6 +1149,11 @@ a:hover > .tag-pill {
   position: sticky;
 }
 
+.inset-x-0 {
+  left: 0px;
+  right: 0px;
+}
+
 .left-3\.5 {
   left: 0.875rem;
 }
@@ -1159,6 +1164,10 @@ a:hover > .tag-pill {
 
 .top-\[76px\] {
   top: 76px;
+}
+
+.top-full {
+  top: 100%;
 }
 
 .z-10 {
