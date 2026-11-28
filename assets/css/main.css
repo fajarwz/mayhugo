@@ -879,7 +879,7 @@ a:hover > .tag-pill {
   --tw-text-opacity: 1;
   color: rgb(var(--ink) / var(--tw-text-opacity, 1));
   line-height: 1.25;
-  scroll-margin-top: 160px;
+  scroll-margin-top: 170px;
 }
 
 .prose-post h2 {
@@ -1166,8 +1166,8 @@ a:hover > .tag-pill {
   top: 0px;
 }
 
-.top-\[76px\] {
-  top: 76px;
+.top-\[84px\] {
+  top: 84px;
 }
 
 .top-full {

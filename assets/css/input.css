@@ -302,7 +302,7 @@ a:hover > .tag-pill {
 .prose-post h1, .prose-post h2, .prose-post h3, .prose-post h4 {
     @apply text-ink;
     line-height: 1.25;
-    scroll-margin-top: 160px;
+    scroll-margin-top: 170px;
 }
 
 .prose-post h2 { @apply text-2xl md:text-3xl; margin-top: 2.75rem; }
