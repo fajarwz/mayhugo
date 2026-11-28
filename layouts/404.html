@@ -1,8 +1,13 @@
-{{ define "main"}}
-  <section>
-    <div class="container flex flex-col justify-center">
-      <h2 class="text-center mb-5">Page not found :(</h2>
-      <a href="{{ "/" | relURL }}" class="bg-sky-600 btn mx-auto px-6 py-3 rounded-md self-start text-white hover:bg-sky-700">Back to Home</a>
+{{ define "main" }}
+  <section class="py-24 md:py-32">
+    <div class="wrap-narrow flex flex-col items-center text-center">
+      <p class="mb-2 font-mono text-7xl font-extrabold tracking-tight text-primary-ink md:text-8xl">404</p>
+      <h1 class="mb-3 text-3xl font-extrabold md:text-4xl">This page wandered off.</h1>
+      <p class="mb-8 max-w-md text-ink-dim">The link may be old, or the post may have moved. Try the blog or head back home.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="{{ "/" | relURL }}" class="btn-primary"><i data-feather="home" class="h-4 w-4"></i> Back to home</a>
+        <a href="{{ "/blog" | relURL }}" class="btn-secondary"><i data-feather="book-open" class="h-4 w-4"></i> Browse the blog</a>
+      </div>
     </div>
   </section>
 {{ end }}

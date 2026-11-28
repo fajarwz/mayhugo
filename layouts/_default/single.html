@@ -1,363 +1,226 @@
 {{ define "main" }}
 {{ $site := .Site }}
-  <section>
-    <div class="container">
+{{ $dateFormat := .Site.Params.dateFormat | default "Jan 2, 2006" }}
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
-
-        <div class="col-span-1 md:col-span-8">
-          <h1 class="leading-snug mb-3">{{ .Title }}</h1>
-        
-          <div class="mb-3">
-            {{ $dateTime := .Lastmod.Format "2006-01-02" }}
-            {{ $dateFormat := .Site.Params.dateFormat | default "Jan 2, 2006" }}
-            <div class="text-sm">
-              Updated <time datetime="{{ $dateTime }}" class="text-sm">{{ .Lastmod.Format $dateFormat }}</time>
-            </div>
-          </div>
-  
-          {{ $tags := .Params.tags }} 
-          {{ $all_tags := .Site.Taxonomies.tags }} 
-  
-          {{ with $tags }}
-            <ul class="flex flex-wrap justify-start list-none mb-11 -mx-1 pl-0">
-  
-              {{ range $all_tags }}
-                {{ if in $tags .Page.Title }}
-                <li class="m-1">
-                  <a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" class="no-underline">
-                    {{ partial "badges/tag.html" .Page.Title }}
-                  </a>
-                </li>
-                {{ end }}
-              {{ end }}
-  
-            </ul>
+<article class="pb-8 pt-10 md:pt-16">
+  <!-- Post header -->
+  <header class="wrap mx-auto max-w-4xl text-center">
+    {{ with .Params.tags }}
+      <ul class="m-0 mb-5 flex list-none flex-wrap justify-center gap-1.5 p-0">
+        {{ range . }}
+          {{ with $.Site.GetPage (printf "/tags/%s" (. | urlize)) }}
+            <li><a href="{{ .Permalink }}" title="{{ .Title }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
           {{ end }}
-  
-          <div class="h-min mb-5 rounded-2xl overflow-hidden shadow-md">
-            {{ with .Resources.GetMatch (.Params.featured_image) }}
-              {{ $thumb := .Resize "720x webp" }}
-              <img data-src="{{ $thumb.Permalink }}" class="lozad w-full" alt="{{ .Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
-            {{ else }}
-              {{ with resources.Get ($site.Params.default_image) }}
-                {{ $thumb := .Resize "720x webp" }}
-                <img data-src="{{ $thumb.Permalink }}" class="lozad object-cover w-full" alt="{{ .Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
-              {{ end }}
-            {{ end }}
-          </div>
-  
-          {{ if (gt .WordCount 100 ) }}
-          <div class="toc-container sticky top-16 md:top-14 transition-all mb-4 z-[5]">
-            <button type="button" class="collapsible bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 cursor-pointer flex justify-between items-center font-bold px-7 py-3 rounded-t-lg rounded-b-lg text-left w-full text-slate-800 dark:text-slate-100 hover:bg-indigo-100 dark:hover:bg-slate-700 transition-colors">
-              <span class="m-0">Table of Contents</span>
-              <i data-feather="plus" class="w-4 h-4 stroke-[3px]"></i>
-            </button>
-            <div class="bg-indigo-50 dark:bg-slate-800 border-x border-b border-indigo-200 dark:border-slate-700 px-7 py-0 hidden max-h-96 overflow-y-auto rounded-b-lg">
-              {{ .TableOfContents }}
-            </div>
-          </div>
-          {{ end }}
-  
-          <article class="mb-11 break-words">
-            {{ .Content }}
-          </article>
-  
-        </div>
-  
-        <div class="col-span-1 md:col-span-4 mt-4">
-          <div>
-            <div class="flex items-center gap-4 mb-4">
-              {{ with resources.Get ($site.Params.pp) }}
-                  {{ $brand := .Resize "x78 webp" }}
-                  <img data-src="{{ $brand.Permalink }}" class="lozad rounded-full w-16 h-16" alt="{{ $site.Title }}'s photo" width="{{ $brand.Width }}" height="{{ $brand.Height }}">
-              {{ end }}
-              <div>
-                <div class="font-bold mb-1">{{ $site.Author.name }}</div>
+        {{ end }}
+      </ul>
+    {{ end }}
 
-                {{ if $site.Params.donationEnabled }}
-                  {{ if $site.Params.githubSponsors }}
-                    <div>
-                      <iframe src="https://github.com/sponsors/{{ $site.Params.githubSponsors }}/button" title="Sponsor {{ getenv "HUGO_PARAMS_GITHUB_SPONSORS" }}" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
-                    </div>
-                  {{ end }}
-                {{ end }}
-              </div>
-            </div>
-            <p>{{ $site.Author.description }}</p>
-            {{- if isset $site.Author "email" }}
-            <a href="mailto:{{- $site.Author.email -}}" class="btn-secondary inline-flex items-center gap-2 mb-4 no-underline">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <span>Email me</span>
-            </a>
-            {{- end -}}
-            {{- if isset $site.Data "social_profile_card" }}
-            <ul class="flex flex-wrap list-none mb-0 pl-0 justify-start">
-              {{ range $site.Data.social_profile_card.social_icons }}
-                  <li class="m-3">
-                    <a href="{{ printf .url (index $site.Author .id) }}" class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="{{ .title }}" target="_blank" rel="noopener">
-                      <i data-feather="{{ .icon }}"></i>
-                    </a>
-                  </li>
-              {{- end -}}
-            </ul>
-            {{ end }}
-          </div>
-          
-          {{- with $site.Data.ads.ads -}}
-          <div>
-            <div class="mb-6"><strong>Ads</strong></div>
-            <ul class="flex flex-wrap list-none mb-0 pl-0 justify-center">
-              {{ range . }}
-                <li class="mb-6 max-w-xs px-2">
-                  {{ if isset . "rawhtml" }}
-                    {{ safeHTML .rawhtml }}
-                  {{ else }}
-                    {{ $title := .title }}
-                    <a href="{{ printf .url }}" class="text-slate-900 dark:text-slate-50 hover:text-sky-600 dark:hover:text-sky-500" title="{{ $title }}" target="_blank">
-                      {{ with resources.Get (.image) }}
-                          {{ $image := .Resize (printf "%dx%d webp" .Width .Height) }}
-                          <img data-src="{{ $image.Permalink }}" class="lozad max-w-full h-auto" alt="{{ $title }}" width="{{ $image.Width }}" height="{{ $image.Height }}">
-                      {{ end }}
-                    </a>
-                  {{ end }}
-                </li>
-              {{- end -}}
-            </ul>
-          </div>
-          {{- end -}}
-        </div>
+    <h1 class="mb-5 text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{{ .Title }}</h1>
 
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-12">
-        <div class="col-span-1 md:col-span-8">
-
-          <div class="mb-11">
-            <div class="mb-4">
-              <h2 class="font-bold mr-2">Share</h2>
-              <ul class="flex flex-wrap items-center list-none -m-2 pl-0">
-                <li class="m-2">
-                    <a href="{{ printf "%s%s%s" "https://www.facebook.com/sharer/sharer.php?u=" .Permalink "?utm_source=facebook&utm_medium=social&utm_campaign=user-share" }}" 
-                    class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    target="_blank"
-                  >
-                    <i data-feather="facebook"></i>
-                  </a>
-                </li>
-                <li class="m-2">
-                    <a href="{{ printf "%s%s%s%s" "https://twitter.com/intent/tweet?text=" .Title " " .Permalink "?utm_source=twitter&utm_medium=social&utm_campaign=user-share" }}" 
-                    class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    title="Share to Facebook"
-                    target="_blank"
-                  >
-                    <i data-feather="twitter"></i>
-                  </a>
-                </li>
-                <li class="m-2">
-                    <a href="{{ printf "%s%s%s%s%s" "https://www.linkedin.com/shareArticle?mini=true&url=" .Permalink "&title=" .Title "?utm_source=linkedin&utm_medium=social&utm_campaign=user-share" }}" 
-                    class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    title="Share to LinkedIn"
-                    target="_blank"
-                  >
-                    <i data-feather="linkedin"></i>
-                  </a>
-                </li>
-                </li>
-                <li class="flex flex-row items-center m-2">
-                  <input type="text" 
-                    id="post-link"
-                    class="hidden"
-                    value="{{ .Permalink }}" 
-                  >
-                    <a href="javascript:;" 
-                    id="copy-link"
-                    class="mr-2 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    title="Copy link"
-                  >
-                    <i data-feather="link"></i>
-                  </a>
-                  <div>
-                    <span id="link-copied-notif" class="bg-green-500 hidden p-1 rounded text-sm">Link copied</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-    
-            {{ if $site.Params.donationEnabled }}
-              <div class="mb-4">
-                <h2 class="font-bold mr-2">Support</h2>
-                  {{ if $site.Params.githubSponsors }}
-                  <div>
-                    <iframe src="https://github.com/sponsors/{{ $site.Params.githubSponsors }}/button" title="Sponsor {{ getenv "HUGO_PARAMS_GITHUB_SPONSORS" }}" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
-                  </div>
-                {{ end }}
-              </div>
-            {{ end }}
-    
-            {{ if .Site.Params.mailchimp_url }}
-              {{ partial "partials/mailchimp-email.html" . }}
-            {{ end }}
-    
-            {{ if .Params.comments }}
-              <div>
-                <h2>Comments</h2>
-                {{ template "_internal/disqus.html" . }}
-              </div>
-            {{ end }}
-          </div>
-    
-          <div>
-            <div class="mb-4">
-              <h2>Recent Posts</h2>
-              {{ with .Site.GetPage "section" "blog" }}
-                {{ range first 10 .Pages.ByPublishDate.Reverse }}
-                <a href="{{ .Permalink }}">
-                  <h3>{{ .Title }}</h3>
-                </a>
-              {{ end }}
-              {{ else }}
-                <div class="text-center">
-                  <em>Currently no post yet</em>
-                </div>
-              {{ end }}
-            </div>
-            <div>
-              <h2>All Tags</h2>
-              <ul class="flex flex-wrap justify-start list-none pl-0">
-                {{ $all_tags := .Site.Taxonomies.tags }} 
-          
-                {{ with $all_tags }}
-                  {{ range . }}
-                    <li class="m-1">
-                      <a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" class="no-underline">
-                        {{ partial "badges/tag.html" .Page.Title }}
-                      </a>
-                    </li>
-                  {{ end }}
-                {{ else }}
-                <div class="text-center">
-                  <em>Currently no tag yet</em>
-                </div>
-                {{ end }}
-              </ul>
-            </div>
-          </div>
-
-        </div>
-      </div>
-      
+    <div class="mb-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-ink-dim">
+      <span class="inline-flex items-center gap-2">
+        {{ with resources.Get $site.Params.pp }}
+          {{ $a := .Resize "64x64 webp" }}
+          <img src="{{ $a.RelPermalink }}" class="h-6 w-6 rounded-full object-cover" alt="" width="24" height="24">
+        {{ end }}
+        <span class="font-semibold text-ink-soft">{{ $site.Author.name }}</span>
+      </span>
+      <span class="post-meta !text-sm"><i data-feather="calendar" class="h-3.5 w-3.5"></i>Updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format $dateFormat }}</time></span>
+      <span class="post-meta !text-sm"><i data-feather="clock" class="h-3.5 w-3.5"></i>{{ .ReadingTime }} min read</span>
     </div>
-  </section>
 
-  <script>
-    /* ---- Copy post link ---- */
-    document
-      .getElementById("copy-link")
-      .addEventListener("click", function () {
-          const copyText = document.getElementById("post-link");
-          
-          copyText.select();
-          copyText.setSelectionRange(0, 99999);
-          navigator.clipboard.writeText(copyText.value);
+    <div class="overflow-hidden rounded-2xl" style="border: 1px solid var(--hairline); box-shadow: var(--shadow-panel);">
+      {{ with .Resources.GetMatch (.Params.featured_image | default "none-x") }}
+        {{ $thumb := .Resize "1100x webp" }}
+        <img data-src="{{ $thumb.Permalink }}" class="lozad w-full" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+      {{ else }}
+        {{ with resources.Get $site.Params.default_image }}
+          {{ $thumb := .Fill "1100x500 webp" }}
+          <img data-src="{{ $thumb.Permalink }}" class="lozad w-full object-cover" alt="{{ $.Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+        {{ end }}
+      {{ end }}
+    </div>
+  </header>
 
-          document.getElementById("link-copied-notif").classList.remove("hidden")
-          document.getElementById("link-copied-notif").classList.add("block")
+  <!-- Body -->
+  <div class="wrap mx-auto mt-10 max-w-3xl">
+    {{ if (gt .WordCount 100) }}
+    <div class="toc-container sticky top-[76px] z-[5] mb-8">
+      <button type="button" aria-expanded="false" class="collapsible glass-panel flex w-full cursor-pointer items-center justify-between rounded-xl px-5 py-3 text-left text-sm font-bold text-ink transition-colors hover:bg-primary/10" style="background-color: var(--glass-strong);">
+        <span class="m-0 flex items-center gap-2"><i data-feather="list" class="h-4 w-4"></i> Table of contents</span>
+        <i data-feather="plus" class="h-4 w-4"></i>
+      </button>
+      <div class="glass-panel mt-1.5 hidden max-h-[60vh] overflow-y-auto rounded-xl px-5 py-2" style="background-color: var(--glass-strong);">
+        {{ .TableOfContents }}
+      </div>
+    </div>
+    {{ end }}
 
-          setTimeout(function() {
-              document.getElementById("link-copied-notif").classList.remove("block")
-              document.getElementById("link-copied-notif").classList.add("hidden")
-          }, 3000)
+    <div class="prose-post">
+      {{ .Content }}
+    </div>
+  </div>
+</article>
+
+<!-- After the post -->
+<section class="wrap mx-auto max-w-3xl pb-8">
+  <!-- Author -->
+  <div class="card mb-8 p-6 md:p-7">
+    <div class="mb-4 flex items-center gap-4">
+      {{ with resources.Get $site.Params.pp }}
+        {{ $a := .Resize "128x128 webp" }}
+        <img data-src="{{ $a.Permalink }}" class="lozad h-16 w-16 rounded-full object-cover" alt="{{ $site.Author.name }}" width="64" height="64">
+      {{ end }}
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-ink-dim">Written by</div>
+        <div class="text-lg font-bold text-ink">{{ $site.Author.name }}</div>
+      </div>
+    </div>
+    <p class="mb-5 max-w-md text-sm text-ink-dim">{{ $site.Author.description }}</p>
+    <div class="flex flex-wrap items-center gap-3">
+      {{- if isset $site.Author "email" }}
+        <a href="mailto:{{ $site.Author.email }}" class="btn-secondary !px-4 !py-2 !text-xs"><i data-feather="mail" class="h-3.5 w-3.5"></i> Email me</a>
+      {{- end }}
+      {{ if and $site.Params.donationEnabled $site.Params.githubSponsors }}
+        <iframe src="https://github.com/sponsors/{{ $site.Params.githubSponsors }}/button" title="Sponsor {{ $site.Params.githubSponsors }}" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+      {{ end }}
+    </div>
+  </div>
+
+  <!-- Share -->
+  <div class="mb-8 flex flex-wrap items-center gap-3">
+    <h2 class="m-0 mr-1 text-sm font-bold uppercase tracking-wider text-ink-dim">Share</h2>
+    {{ $share := "flex h-11 w-11 items-center justify-center rounded-xl text-ink-dim no-underline transition-colors hover:bg-primary/10 hover:text-primary-ink" }}
+    <a href="{{ printf "%s%s%s" "https://www.facebook.com/sharer/sharer.php?u=" .Permalink "?utm_source=facebook&utm_medium=social&utm_campaign=user-share" }}" class="{{ $share }}" title="Share to Facebook" aria-label="Share to Facebook" target="_blank" rel="noopener"><i data-feather="facebook" class="h-[18px] w-[18px]"></i></a>
+    <a href="{{ printf "%s%s%s%s" "https://twitter.com/intent/tweet?text=" .Title " " .Permalink "?utm_source=twitter&utm_medium=social&utm_campaign=user-share" }}" class="{{ $share }}" title="Share to X / Twitter" aria-label="Share to X / Twitter" target="_blank" rel="noopener"><i data-feather="twitter" class="h-[18px] w-[18px]"></i></a>
+    <a href="{{ printf "%s%s%s%s%s" "https://www.linkedin.com/shareArticle?mini=true&url=" .Permalink "&title=" .Title "?utm_source=linkedin&utm_medium=social&utm_campaign=user-share" }}" class="{{ $share }}" title="Share to LinkedIn" aria-label="Share to LinkedIn" target="_blank" rel="noopener"><i data-feather="linkedin" class="h-[18px] w-[18px]"></i></a>
+    <input type="text" id="post-link" class="hidden" value="{{ .Permalink }}">
+    <button type="button" id="copy-link" class="{{ $share }}" title="Copy link" aria-label="Copy link"><i data-feather="link" class="h-[18px] w-[18px]"></i></button>
+    <span id="link-copied-notif" class="hidden rounded-lg px-2.5 py-1 text-xs font-semibold text-white" style="background-color: rgb(var(--success));">Link copied</span>
+  </div>
+
+  {{ if .Site.Params.mailchimp_url }}
+    {{ partial "partials/mailchimp-email.html" . }}
+  {{ end }}
+
+  {{ if .Params.comments }}
+    <div class="mt-10">
+      <h2 class="mb-4 text-2xl">Comments</h2>
+      {{ template "_internal/disqus.html" . }}
+    </div>
+  {{ end }}
+
+  {{- with $site.Data.ads.ads -}}
+    <div class="mt-10">
+      <div class="mb-4 text-xs font-bold uppercase tracking-wider text-ink-dim">Sponsored</div>
+      <ul class="m-0 flex list-none flex-wrap justify-center gap-6 p-0">
+        {{ range . }}
+          <li class="max-w-xs">
+            {{ if isset . "rawhtml" }}
+              {{ safeHTML .rawhtml }}
+            {{ else }}
+              {{ $title := .title }}
+              <a href="{{ printf .url }}" title="{{ $title }}" target="_blank" rel="noopener">
+                {{ with resources.Get .image }}
+                  {{ $image := .Resize (printf "%dx%d webp" .Width .Height) }}
+                  <img data-src="{{ $image.Permalink }}" class="lozad h-auto max-w-full rounded-xl" alt="{{ $title }}" width="{{ $image.Width }}" height="{{ $image.Height }}">
+                {{ end }}
+              </a>
+            {{ end }}
+          </li>
+        {{ end }}
+      </ul>
+    </div>
+  {{- end -}}
+</section>
+
+<!-- Keep reading -->
+<section class="wrap mt-8 pb-8">
+  <div class="mb-6 flex items-end justify-between gap-4">
+    <h2 class="m-0 text-2xl font-extrabold md:text-3xl">Keep reading</h2>
+    <a href="{{ "/blog" | relURL }}" class="btn-secondary !px-4 !py-2 !text-xs">All posts <i data-feather="arrow-right" class="h-3.5 w-3.5"></i></a>
+  </div>
+  {{ with .Site.GetPage "section" "blog" }}
+    {{ $current := $.Permalink }}
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {{ range first 3 (where .Pages.ByPublishDate.Reverse "Permalink" "!=" $current) }}
+        {{ partial "cards/post.html" (dict "page" . "level" 3) }}
+      {{ end }}
+    </div>
+  {{ end }}
+
+  {{ with .Site.Taxonomies.tags }}
+    <div class="mt-10">
+      <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-ink-dim">Browse by tag</h3>
+      <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+        {{ range . }}
+          <li><a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" class="no-underline">{{ partial "badges/tag.html" .Page.Title }}</a></li>
+        {{ end }}
+      </ul>
+    </div>
+  {{ end }}
+</section>
+
+<script>
+  /* ---- Copy post link ---- */
+  document.getElementById("copy-link").addEventListener("click", function () {
+    const copyText = document.getElementById("post-link");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value);
+
+    const note = document.getElementById("link-copied-notif");
+    note.classList.remove("hidden");
+    setTimeout(function () { note.classList.add("hidden"); }, 3000);
+  });
+
+  /* ---- Copy code blocks ---- */
+  (function () {
+    const article = document.querySelector(".prose-post");
+    if (!article) return;
+
+    const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>`;
+    const doneIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Copied!</span>`;
+
+    function createCopyButton(codeText) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-code-btn flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold";
+      btn.innerHTML = copyIcon;
+
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(codeText);
+        btn.innerHTML = doneIcon;
+        setTimeout(() => { btn.innerHTML = copyIcon; }, 2000);
       });
 
-    /* ---- Copy code blocks ---- */
-    (function () {
-      const article = document.querySelector("article");
-      if (!article) return;
+      return btn;
+    }
 
-      function createCopyButton(codeText) {
-        const btn = document.createElement("button");
+    function wrapCodeBlock(element, codeText) {
+      if (element.dataset.copyInitialized) return;
+      element.dataset.copyInitialized = "true";
 
-        btn.className =
-          "copy-code-btn absolute top-3 right-3 flex items-center gap-1 rounded-lg px-3 py-1 text-sm bg-slate-800 text-white hover:bg-slate-700 transition-colors";
+      element.style.position = "relative";
 
-        btn.innerHTML = `
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span>Copy</span>
-        `;
+      const btn = createCopyButton(codeText);
+      btn.style.position = "absolute";
+      btn.style.top = "8px";
+      btn.style.right = "8px";
+      btn.style.zIndex = "1";
+      element.appendChild(btn);
+    }
 
-        btn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(codeText);
+    article.querySelectorAll(".highlight").forEach((highlight) => {
+      const code = highlight.querySelector("code");
+      if (!code) return;
+      wrapCodeBlock(highlight, code.textContent.replace(/\n{2,}$/, "\n"));
+    });
 
-          btn.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-              viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            <span>Copied!</span>
-          `;
-
-          setTimeout(() => {
-            btn.innerHTML = `
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2 2v1"/>
-              </svg>
-              <span>Copy</span>
-            `;
-          }, 2000);
-        });
-
-        return btn;
-      }
-
-      function wrapCodeBlock(element, codeText) {
-        if (element.dataset.copyInitialized) return;
-
-        element.dataset.copyInitialized = "true";
-
-        // Force proper positioning context
-        element.style.position = "relative";
-        element.style.zIndex = "0";
-
-        // Prevent button covering code
-        const pre = element.querySelector("pre");
-        if (pre) {
-          pre.style.position = "relative";
-        }
-
-        const btn = createCopyButton(codeText);
-
-        btn.style.position = "absolute";
-        btn.style.top = "8px";
-        btn.style.right = "8px";
-        btn.style.zIndex = "1"; // just needs to sit above its own <pre>, not above the page
-
-        element.appendChild(btn);
-      }
-
-      // Hugo highlighted blocks
-      article.querySelectorAll(".highlight").forEach((highlight) => {
-        const code = highlight.querySelector("code");
-        if (!code) return;
-
-        wrapCodeBlock(highlight, code.textContent.replace(/\n{2,}$/, "\n"));
-      });
-
-      // Plain pre blocks
-      article.querySelectorAll("pre").forEach((pre) => {
-        if (pre.closest(".highlight")) return;
-
-        wrapCodeBlock(pre, pre.textContent.replace(/\n{2,}$/, "\n"));
-      });
-    })();
-  </script>
+    article.querySelectorAll("pre").forEach((pre) => {
+      if (pre.closest(".highlight")) return;
+      wrapCodeBlock(pre, pre.textContent.replace(/\n{2,}$/, "\n"));
+    });
+  })();
+</script>
 {{ end }}

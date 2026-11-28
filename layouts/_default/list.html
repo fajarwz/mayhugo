@@ -1,20 +1,25 @@
 {{ define "main" }}
-  <div class="container">
-    <div class="flex flex-col sm:flex-row mb-11 justify-between">
-      <h2>
-        {{ .Name }} 
-        {{ if gt .Paginator.PageNumber 1 }}
-          {{ $label := printf "%s%d" "Page " .Paginator.PageNumber }}
-          {{ partial "badges/titletag.html" $label }}
+  <section class="pb-6 pt-10 md:pt-16">
+    <div class="wrap">
+      <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <h1 class="section-title mb-3 !text-4xl md:!text-5xl">
+            {{ .Name }}
+            {{ if gt .Paginator.PageNumber 1 }}
+              <span class="ml-1 align-middle text-base font-semibold text-ink-dim">Page {{ .Paginator.PageNumber }}</span>
+            {{ end }}
+          </h1>
+          <p class="m-0 text-ink-dim">{{ .Site.Params.blog_tagline }}</p>
+        </div>
+        {{ partial "search-form.html" . }}
+      </div>
+
+      <div class="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {{ range (.Paginate (.Pages.ByPublishDate.Reverse)).Pages }}
+          {{ partial "cards/post.html" (dict "page" . "level" 2) }}
         {{ end }}
-      </h2>
-      {{ partial "search-form.html" . }}
+      </div>
+      {{ partial "paginator.html" . }}
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-      {{ range (.Paginate (.Pages.ByPublishDate.Reverse)).Pages }}
-        {{ partial "cards/post.html" . }}
-      {{ end }}
-    </div>
-    {{ partial "paginator.html" . }}
-  </div>
+  </section>
 {{ end }}

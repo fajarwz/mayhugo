@@ -1,48 +1,36 @@
 {{ $site := .Site }}
-<nav id="nav" class="bg-white/80 backdrop-blur-md dark:bg-slate-950/80 transition-all top-0 py-4 z-10 border-b border-slate-100 dark:border-slate-800">
-    <div class="container flex flex-col lg:flex-row {{ if not .IsHome }} lg:justify-between {{ else }} lg:justify-center {{ end }} lg:items-center">
-        <div class="flex flex-row items-center justify-between">
-            {{ if not .IsHome }}
-                {{ if isset $site.Params "brand_image" }}
-                    {{ with resources.Get ($site.Params.brand_image) }}
-                        {{ $brand := .Resize "x58 webp" }}
-                        <img data-src="{{ $brand.Permalink }}" class="lozad" alt="{{ $site.Title }}" width="{{ $brand.Width }}" height="{{ $brand.Height }}">
-                    {{ end }}
-                {{ else }}
-                    <a href="{{ .Site.BaseURL }}" class="no-underline hover:no-underline text-slate-900 dark:text-slate-50"><h1 id="brand-title" class="mb-0 transition-all">{{ $site.Title }}</h1></a>
-                {{ end }}
-                
+{{ $page := . }}
+<header id="nav" class="sticky top-0 z-40 px-3 pt-3 md:px-5">
+    <div class="glass-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 rounded-2xl px-3 py-2 md:px-4" style="background-color: var(--glass-strong);">
+        <a href="{{ "/" | relURL }}" class="flex items-center gap-2.5 rounded-xl py-1 pr-2 text-ink no-underline hover:text-ink">
+            {{ with resources.Get ($site.Params.pp) }}
+                {{ $brand := .Resize "72x72 webp" }}
+                <img src="{{ $brand.RelPermalink }}" class="h-8 w-8 rounded-full object-cover ring-2 ring-primary/30" alt="" width="32" height="32">
             {{ end }}
-            <a href="javascript:;" id="hamburger-btn" class="lg:hidden">
-                <i data-feather="menu" class="h-14 md:h-12"></i>
-            </a>
+            <span id="brand-title" class="text-base font-extrabold tracking-tight">{{ $site.Title }}</span>
+        </a>
+
+        <div class="flex items-center gap-1 lg:order-last">
+            <button type="button" id="dark-mode-toggler" title="Toggle dark mode" aria-label="Toggle dark mode"
+               class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-primary/10 hover:text-ink">
+                <i id="dark-mode-toggler-sun" data-feather="sun" class="h-[18px] w-[18px]"></i>
+                <i id="dark-mode-toggler-moon" data-feather="moon" class="h-[18px] w-[18px]"></i>
+            </button>
+            <button type="button" id="hamburger-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-link" class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-primary/10 hover:text-ink lg:hidden">
+                <i data-feather="menu" class="h-5 w-5"></i>
+            </button>
         </div>
-        <div
-            id="nav-link"
-            class="bg-slate-50 hidden flex-col gap-4 mb-4 p-6 rounded-md lg:flex lg:rounded-none lg:p-0 lg:bg-transparent lg:mb-0 lg:flex-row lg:items-center lg:gap-12 dark:bg-slate-900 dark:lg:bg-transparent"
-        >
+
+        <nav id="nav-link" class="hidden w-full flex-col gap-1 border-t pt-2 mt-2 lg:mt-0 lg:flex lg:w-auto lg:flex-row lg:items-center lg:border-0 lg:pt-0" style="border-color: var(--hairline);">
             {{ range .Site.Menus.main }}
-            <a
-class="text-slate-700 transition-all dark:text-slate-200 flex items-center h-10 font-semibold hover:no-underline hover:text-indigo-600 dark:hover:text-indigo-400 no-underline"
-                href="{{ .URL }}"
-            >
-                <span class="my-auto">{{ print .Name | safeHTML }}</span>
-            </a>
+                {{ $isActive := false }}
+                {{ if eq .URL "/" }}
+                    {{ $isActive = $page.IsHome }}
+                {{ else }}
+                    {{ $isActive = hasPrefix $page.RelPermalink .URL }}
+                {{ end }}
+                <a class="nav-link{{ if $isActive }} is-active{{ end }}" href="{{ .URL }}">{{ print .Name | safeHTML }}</a>
             {{ end }}
-            <a
-                id="dark-mode-toggler"
-                title="Toggle dark mode"
-class="text-slate-700 dark:text-slate-200 flex items-center h-10 font-semibold hover:no-underline hover:text-indigo-600 dark:hover:text-indigo-400"
-                href="javascript:;"
-            >
-                <span class="my-auto">
-                    <i
-                        id="dark-mode-toggler-sun"
-                        data-feather="sun"
-                    ></i>
-                    <i id="dark-mode-toggler-moon" data-feather="moon"></i>
-                </span>
-            </a>
-        </div>
+        </nav>
     </div>
-</nav>
+</header>

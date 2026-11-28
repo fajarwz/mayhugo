@@ -1,35 +1,18 @@
 function setThemeIcon() {
-    let darkModeTogglerSun = document.getElementById("dark-mode-toggler-sun");
-    let darkModeTogglerMoon = document.getElementById("dark-mode-toggler-moon");
+    const isDark = document.documentElement.classList.contains("dark");
+    const sun = document.getElementById("dark-mode-toggler-sun");
+    const moon = document.getElementById("dark-mode-toggler-moon");
 
-    if (localStorage.getItem("theme") === "dark") {
-        darkModeTogglerSun.style.display = "none";
-        darkModeTogglerMoon.style.display = "flex";
-    } 
-    else {
-        darkModeTogglerSun.style.display = "flex";
-        darkModeTogglerMoon.style.display = "none";
-    }
+    // Show the icon of the mode you will switch TO.
+    if (sun) sun.style.display = isDark ? "block" : "none";
+    if (moon) moon.style.display = isDark ? "none" : "block";
 }
 
 function toggleDarkMode() {
-    let html = document.getElementById("html");
-    let darkModeTogglerSun = document.getElementById("dark-mode-toggler-sun");
-    let darkModeTogglerMoon = document.getElementById("dark-mode-toggler-moon");
+    const isDark = document.documentElement.classList.toggle("dark");
 
-    if (localStorage.getItem("theme") === "dark") {
-      html.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-
-      darkModeTogglerSun.style.display = "flex";
-      darkModeTogglerMoon.style.display = "none";                    
-    } else {
-      html.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-
-      darkModeTogglerSun.style.display = "none";
-      darkModeTogglerMoon.style.display = "flex";
-    }
+    try { localStorage.setItem("theme", isDark ? "dark" : "light"); } catch (e) {}
+    setThemeIcon();
 }
 
 function headingLink() {
@@ -40,50 +23,12 @@ function headingLink() {
 
         link.setAttribute('href', `#${element.id}`);
         link.setAttribute('aria-label', `Link to ${element.innerText}`);
-        link.setAttribute('style', 'margin-left: -1.5rem; margin-right: 0.5rem; color: rgb(56, 189, 248); display:inline-block;');
-        link.innerHTML = '<i data-feather="link" style="width: 1rem; height: 1rem"></i>';
+        link.setAttribute('class', 'heading-anchor');
+        link.innerHTML = '<i data-feather="link"></i>';
         element.insertBefore(link, element.firstChild);
-        element.style.scrollMargin = '120px';
-    });
+            });
 
     feather.replace();
-}
-
-function navbarShrink() {
-    // const header = document.getElementById("header");
-    const nav = document.getElementById("nav");
-
-    if (document.documentElement.scrollTop > 200) {
-        nav.classList.add("sticky");
-        nav.classList.remove("py-6");
-        nav.classList.add("lg:py-1");
-
-        if (document.getElementById("brand-title") !== null)
-            document.getElementById("brand-title").classList.add("text-3xl");
-
-        if (localStorage.getItem("theme") === "dark") {
-            nav.classList.remove("dark:bg-slate-800");
-            nav.classList.add("dark:bg-slate-900");
-        } else {
-            nav.classList.remove("bg-sky-50");
-            nav.classList.add("bg-sky-100");
-        }
-    } else if (document.documentElement.scrollTop < 1) {
-        nav.classList.remove("sticky");
-        nav.classList.add("py-6");
-        nav.classList.remove("lg:py-1");
-
-        if (document.getElementById("brand-title") !== null)
-            document.getElementById("brand-title").classList.remove("text-3xl");
-
-        if (localStorage.getItem("theme") === "dark") {
-            nav.classList.add("dark:bg-slate-800");
-            nav.classList.remove("dark:bg-slate-900");
-        } else {
-            nav.classList.add("bg-sky-50");
-            nav.classList.remove("bg-sky-100");
-        }
-    }
 }
 
 function transitionAfterPageLoad() {
@@ -98,61 +43,31 @@ function displayResults (results, store) {
       for (const n in results) {
         const item = store[results[n].ref]
         resultList += `
-        <div class="bg-white overflow-hidden rounded-lg shadow-md dark:bg-slate-900 dark:shadow-slate-700">
-  
-          <!-- image -->
-          <div class="overflow-hidden">
-            <img data-src="${item.image}" class="h-[13rem] lozad object-cover w-full" alt="${item.title}'s featured image">
-          </div>
-  
-          <!-- body  -->
-          <div class="p-5">
-  
-            <!-- title  -->
-            <a href="${item.url}" class="text-slate-900 dark:text-slate-50 no-underline hover:text-sky-600 dark:hover:text-sky-500">
-              <h3>${item.title}</h3>
-            </a>
-  
-            <!-- summary  -->
-            <p class="mb-3">
-              ${item.summary}
-            </p>
-  
-            <!-- published date  -->
-            <div class="mb-3 text-sm">
-              <div class="text-gray-500">
-                Updated <time datetime="${item.lastmodDate}">${item.lastmodDateWithFormat}</time>
-              </div>
-            </div>
-  
-            <!-- tags  -->
-            <ul class="flex flex-wrap justify-start list-none pl-0">
+        <article class="card is-link group flex h-full flex-col overflow-hidden">
+          <a href="${item.url}" class="block overflow-hidden no-underline">
+            <img data-src="${item.image}" class="lozad h-44 w-full object-cover" alt="${item.title}'s featured image">
+          </a>
+          <div class="flex flex-1 flex-col p-5">
+            <ul class="mb-3 flex list-none flex-wrap gap-1.5 p-0">
               ${(function() {
                 let html = '';
-  
-                for(let i = 0; i < item.tagName.length; i++){
-                  html += 
-                  `<li class="m-1">
-                    <a href="${item.tagUrl[i]}" title="${item.tagName[i]}" class="no-underline">
-                      <span
-                        class="bg-gray-300 px-4 h-min py-1 rounded-md text-sm text-slate-900 
-                        hover:bg-sky-600 hover:text-white dark:bg-slate-600 
-                        dark:text-slate-50 dark:hover:bg-sky-500"
-                      >${item.tagName[i]}</span>
-                    </a>
-                  </li>`;
-                } 
-  
+                for (let i = 0; i < item.tagName.length; i++) {
+                  html += `<li><a href="${item.tagUrl[i]}" title="${item.tagName[i]}" class="no-underline"><span class="tag-pill">${item.tagName[i]}</span></a></li>`;
+                }
                 return html;
               })()}
             </ul>
+            <a href="${item.url}" class="no-underline">
+              <h2 class="mb-2 text-lg font-bold leading-snug text-ink">${item.title}</h2>
+            </a>
+            <p class="mb-4 flex-1 text-sm leading-relaxed text-ink-dim">${item.summary}</p>
+            <div class="text-xs text-ink-dim">Updated <time datetime="${item.lastmodDate}">${item.lastmodDateWithFormat}</time></div>
           </div>
-  
-        </div>`;
+        </article>`;
       }
       searchResults.innerHTML = resultList
     } else {
-      searchResults.innerHTML = 'No results found.'
+      searchResults.innerHTML = '<p class="text-ink-dim">No results found.</p>'
     }
 }
   
@@ -206,6 +121,7 @@ function makeCollapsibleCollapsible() {
 
 function toggleCollapsible(el) {
   el.classList.toggle("active");
+  el.setAttribute("aria-expanded", el.classList.contains("active") ? "true" : "false");
   el.classList.toggle("rounded-b-lg");
 
   const content = el.nextElementSibling;
@@ -252,7 +168,6 @@ function collapseTocOnClickOutside() {
     feather.replace();
     setThemeIcon();
     headingLink();
-    navbarShrink();
     makeCollapsibleCollapsible();
     hideTocWhenClicked();
     collapseTocOnClickOutside();
@@ -264,6 +179,7 @@ function collapseTocOnClickOutside() {
 
             navLink.classList.toggle("hidden");
             navLink.classList.toggle("flex");
+            this.setAttribute("aria-expanded", navLink.classList.contains("hidden") ? "false" : "true");
         });
 
     document
@@ -275,7 +191,3 @@ function collapseTocOnClickOutside() {
     const observer = window.lozad();
     observer.observe();
 })();
-
-window.onscroll = function() {
-  navbarShrink();
-};

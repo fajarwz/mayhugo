@@ -1,26 +1,18 @@
-{{- $paginator := .Paginator }} 
+{{- $paginator := .Paginator }}
 {{- if gt $paginator.TotalPages 1 }}
-<nav>
-    <ul class="flex gap-4 justify-center items-center list-none">
-        {{- if $paginator.HasPrev }}
-        <li class="text-gray-400 hover:text-slate-900">
-            <a href="{{ $paginator.Prev.URL }}">
-                <i data-feather="chevron-left"></i>
-            </a>
+<nav aria-label="Pagination">
+    <ul class="m-0 flex list-none items-center justify-center gap-3 p-0">
+        <li>
+          {{- if $paginator.HasPrev }}
+          <a href="{{ $paginator.Prev.URL }}" class="btn-secondary !px-3.5" aria-label="Previous page"><i data-feather="chevron-left" class="h-4 w-4"></i> Newer</a>
+          {{- end }}
         </li>
-        {{- end }}
-
-        <li class="font-bold">
-            {{ $paginator.PageNumber }}&nbsp;/&nbsp;{{ $paginator.TotalPages }}
+        <li class="px-2 text-sm font-semibold text-ink-dim">{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</li>
+        <li>
+          {{- if $paginator.HasNext }}
+          <a href="{{ $paginator.Next.URL }}" class="btn-secondary !px-3.5" aria-label="Next page">Older <i data-feather="chevron-right" class="h-4 w-4"></i></a>
+          {{- end }}
         </li>
-
-        {{- if $paginator.HasNext -}}
-        <li class="text-gray-400 hover:text-slate-900">
-            <a href="{{ $paginator.Next.URL }}">
-                <i data-feather="chevron-right"></i>
-            </a>
-        </li>
-        {{- end }}
     </ul>
 </nav>
 {{- end }}
