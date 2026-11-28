@@ -1,9 +1,16 @@
-<footer class="bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
-  
-  <div class= "py-8 text-center text-slate-500 dark:text-slate-400">
+<footer class="mt-24 border-t" style="border-color: var(--hairline); background-color: var(--glass);">
+  <div class="wrap flex flex-col items-center gap-5 py-10 text-center">
+    <div class="flex items-center gap-2.5">
+      {{ with resources.Get (.Site.Params.pp) }}
+        {{ $brand := .Resize "72x72 webp" }}
+        <img src="{{ $brand.RelPermalink }}" class="h-8 w-8 rounded-full object-cover" alt="" width="32" height="32">
+      {{ end }}
+      <span class="font-extrabold tracking-tight">{{ .Site.Title }}</span>
+    </div>
+    <p class="m-0 max-w-md text-sm text-ink-dim">{{ .Site.Params.site_description }}</p>
     {{ partial "socials.html" . }}
-    <p class="text-sm mt-4 mb-0">
-      Copyright © {{ now.Format "2006"}} {{ .Site.Title }}. Built with <a href="https://gohugo.io" class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-500" target="_blank" rel="noopener">Hugo</a>, theme by <a href="https://github.com/fajarwz/mayhugo" class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-500" target="_blank" rel="noopener">Mayhugo</a>
+    <p class="m-0 text-xs text-ink-dim">
+      © {{ now.Format "2006" }} {{ .Site.Author.name }} · Built with <a href="https://gohugo.io" class="font-semibold" target="_blank" rel="noopener">Hugo</a> · Theme <a href="https://github.com/fajarwz/mayhugo" class="font-semibold" target="_blank" rel="noopener">Mayhugo</a>
     </p>
   </div>
 </footer>

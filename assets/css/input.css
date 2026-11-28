@@ -2,204 +2,419 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-    /* for debugging purpose */
-    /* @apply border border-red-500 */
-    @apply text-base md:text-lg
+/* ===== Fonts (same files Git Mapper ships) ===== */
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/plus-jakarta-sans.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== Design tokens (RGB triplets so Tailwind alpha works) ===== */
+:root {
+    --canvas: 255 255 255;
+    --surface: 255 255 255;
+    --ink: 23 21 31;
+    --ink-soft: 65 61 81;
+    --ink-dim: 84 79 104;
+    --primary: 110 86 207;
+    --primary-ink: 86 61 154;
+    --success: 48 164 108;
+    --accent: 110 86 207;
+    --on-accent: 255 255 255;
+
+    --glass: rgb(255 255 255 / 0.72);
+    --glass-strong: rgb(255 255 255 / 0.9);
+    --hairline: rgb(23 21 31 / 0.12);
+    --hover-glass: rgb(110 86 207 / 0.08);
+
+    --glow-1: rgb(71 127 184 / 0.55);
+    --glow-2: rgb(207 106 146 / 0.45);
+    --glow-3: rgb(47 161 134 / 0.4);
+    --glow-4: rgb(110 86 207 / 0.55);
+
+    --shadow-panel: inset 0 1px 0 0 rgb(255 255 255 / 0.85), 0 14px 34px -26px rgb(48 36 100 / 0.45);
+    --shadow-soft: 0 6px 16px -10px rgb(48 36 100 / 0.4);
+    --code-bg: #272822;
+}
+
+.dark {
+    --canvas: 14 12 22;
+    --surface: 24 21 36;
+    --ink: 241 239 249;
+    --ink-soft: 206 202 222;
+    --ink-dim: 166 161 188;
+    --primary: 160 140 240;
+    --primary-ink: 196 182 252;
+    --success: 74 200 140;
+
+    --glass: rgb(28 25 42 / 0.66);
+    --glass-strong: rgb(28 25 42 / 0.9);
+    --hairline: rgb(255 255 255 / 0.12);
+    --hover-glass: rgb(160 140 240 / 0.14);
+
+    --glow-1: rgb(71 127 184 / 0.28);
+    --glow-2: rgb(207 106 146 / 0.2);
+    --glow-3: rgb(47 161 134 / 0.18);
+    --glow-4: rgb(110 86 207 / 0.34);
+
+    --shadow-panel: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 14px 34px -24px rgb(0 0 0 / 0.8);
+    --shadow-soft: 0 6px 16px -10px rgb(0 0 0 / 0.7);
+    --code-bg: #1b1a24;
+    color-scheme: dark;
 }
 
 .no-transition * {
-    -webkit-transition: none !important;
-    -moz-transition: none !important;
-    -ms-transition: none !important;
-    -o-transition: none !important;
     transition: none !important;
 }
 
+/* ===== Base ===== */
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+}
+
 body {
-    @apply font-sans text-slate-900 bg-white dark:text-slate-100 dark:bg-slate-950;
-    background-image: 
-        radial-gradient(ellipse at top right, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
-        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
-    background-attachment: fixed;
+    @apply font-sans bg-canvas text-ink antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    caret-color: rgb(var(--primary));
 }
 
-.dark body, body:is(.dark *) {
-    background-image: 
-        radial-gradient(ellipse at top right, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
-        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
-    background-attachment: fixed;
+/* Soft glowing corners: the depth language of Git Mapper. Fixed, behind everything,
+   colour lives at the edges and never under reading text. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -12%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(40rem 34rem at 88% 2%, var(--glow-1), transparent 68%),
+        radial-gradient(36rem 30rem at 45% 104%, var(--glow-2), transparent 70%),
+        radial-gradient(30rem 26rem at 58% -6%, var(--glow-3), transparent 68%),
+        radial-gradient(40rem 34rem at 2% 58%, var(--glow-4), transparent 70%);
+    filter: blur(24px);
 }
 
-main {
-    @apply max-w-[calc(100vw-4px)]
+@media (max-width: 767px) {
+    body::before {
+        inset: -6%;
+        background-image:
+            radial-gradient(88vw 62vh at 100% 0%, var(--glow-1), transparent 70%),
+            radial-gradient(80vw 50vh at 50% 108%, var(--glow-2), transparent 70%),
+            radial-gradient(70vw 40vh at 0% 60%, var(--glow-4), transparent 70%);
+        filter: blur(16px);
+    }
 }
 
+::selection {
+    background-color: rgb(var(--primary) / 0.25);
+}
+
+:focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+@layer base {
 h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-tight
+    @apply font-bold tracking-tight text-ink;
+    text-wrap: balance;
 }
 
-h1 {
-    @apply text-4xl md:text-5xl
-}
-
-h2 {
-    @apply text-3xl md:text-4xl
-}
-
-h3 {
-    @apply text-2xl
-}
-
-h4 {
-    @apply text-xl
-}
-
-h5 {
-    @apply text-lg
-}
-
-h6 {
-    @apply text-base
-}
-
-h1, h2, h3, h4, h5, h6, p, ol:not(li ol), ul:not(li ul), dl, blockquote, pre, table {
-    @apply leading-relaxed mb-4
-}
-
-ol {
-    @apply list-decimal
-}
-
-ul {
-    @apply list-disc
-}
-
-ul, ol {
-    @apply pl-5
-}
-
-.highlight, article pre {
-    @apply relative
-}
-
-.code-block-wrapper {
-    @apply relative mb-4
-}
-
-.code-block-wrapper .copy-code-btn {
-    @apply absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium
-           bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300
-           opacity-0 transition-opacity
-           hover:bg-slate-300 dark:hover:bg-slate-600
-           border border-slate-300 dark:border-slate-600
-}
-
-.code-block-wrapper:hover .copy-code-btn {
-    @apply opacity-100;
-}
-
-pre {
-    @apply min-w-0 overflow-auto p-4 rounded-lg mb-0 mt-0
-}
-
-pre code span {
-    @apply min-w-0
-}
-
-code:not(pre code) {
-    @apply px-2 py-1 rounded-md text-sm bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400
-}
+p, dd, li { text-wrap: pretty; }
 
 a {
-    @apply text-indigo-600 underline underline-offset-[6px] dark:text-indigo-400 transition-colors
+    @apply text-primary-ink transition-colors;
 }
 
-a:hover {
-    @apply text-indigo-500 dark:text-indigo-300
 }
 
-blockquote {
-    @apply bg-indigo-50 px-7 py-7 rounded-lg text-slate-600 border-l-4 border-indigo-400 dark:bg-slate-800 dark:text-slate-300 dark:border-indigo-500
+/* ===== Layout ===== */
+@layer components {
+.wrap {
+    @apply mx-auto w-full max-w-6xl px-5 md:px-8;
 }
 
-table {
-    @apply block max-w-fit my-0 mx-auto overflow-x-auto whitespace-nowrap
+.wrap-narrow {
+    @apply mx-auto w-full max-w-3xl px-5 md:px-8;
 }
 
-th, td {
-    @apply border border-slate-300 dark:border-slate-600 p-2
+/* ===== Surfaces =====
+   Glass (blur) is reserved for floating chrome: the nav and the sticky TOC.
+   Everything else is a flat surface with a hairline, so hierarchy comes from
+   content, not from every box shimmering. */
+.glass-panel {
+    border: 1px solid var(--hairline);
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-panel);
 }
 
-thead {
-    @apply bg-slate-100 dark:bg-slate-800
+.card {
+    @apply rounded-2xl transition-colors duration-200;
+    border: 1px solid var(--hairline);
+    background-color: rgb(var(--surface) / 0.82);
+    box-shadow: var(--shadow-panel);
 }
 
-.btn {
-    @apply hover:no-underline dark:text-white dark:no-underline
+.card.is-link:hover { border-color: rgb(var(--primary) / 0.5); }
+
+.field {
+    @apply rounded-xl text-sm text-ink;
+    border: 1px solid var(--hairline);
+    background-color: rgb(var(--surface) / 0.82);
 }
 
-/* ===== NEW: Section headings ===== */
-.section-label {
-    @apply text-xs uppercase tracking-[0.2em] text-indigo-500 dark:text-indigo-400 font-semibold mb-2
-}
+.field::placeholder { color: rgb(var(--ink-dim)); }
 
-.section-title {
-    @apply text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-indigo-600 to-emerald-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-emerald-400
-}
-
-/* ===== NEW: Glass card ===== */
-.glass-card {
-    @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/60 dark:border-slate-700/60 rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 transition-all duration-300
-}
-
-.glass-card:hover {
-    @apply -translate-y-1 shadow-xl shadow-slate-300/50 dark:shadow-black/30 border-indigo-200 dark:border-indigo-800
-}
-
-/* ===== NEW: Skill icon card ===== */
-.skill-card {
-    @apply flex flex-col items-center p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-700 transition-all duration-300 hover:-translate-y-0.5
-}
-
-.skill-icon {
-    @apply w-10 h-10 mb-2 text-indigo-500 dark:text-indigo-400
-}
-
-/* ===== NEW: CTA buttons ===== */
+/* ===== Buttons ===== */
 .btn-primary {
-    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold no-underline text-sm
-           bg-indigo-600 text-white hover:bg-indigo-700
-           dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:text-white
-           shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40
-           transition-all duration-300 hover:-translate-y-0.5
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold no-underline transition-colors duration-200;
+    background-color: rgb(var(--accent));
+    color: rgb(var(--on-accent));
 }
+
+.btn-primary:hover { background-color: rgb(86 61 154); color: rgb(var(--on-accent)); }
 
 .btn-secondary {
-    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold no-underline text-sm
-           border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50
-           dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-400/10
-           transition-all duration-300 hover:-translate-y-0.5
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-ink no-underline transition-colors duration-200;
+    border: 1px solid var(--hairline);
+    background-color: rgb(var(--surface) / 0.7);
 }
 
-/* ===== NEW: Section divider ===== */
-.section-divider {
-    @apply w-24 h-1 bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full mx-auto mb-8
+.btn-secondary:hover { @apply text-ink; background-color: var(--hover-glass); border-color: rgb(var(--primary) / 0.4); }
+
+/* ===== Section headings ===== */
+.section-title {
+    @apply text-3xl font-extrabold tracking-tight md:text-4xl;
 }
 
-/* ===== NEW: Timeline dot for posts ===== */
+.link-arrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink no-underline;
+}
+.link-arrow:hover { @apply text-primary-ink; }
+
+/* ===== Project stage: one tinted cover per project, screenshot framed and cropped ===== */
+.stage {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background-color: rgb(var(--stage) / 0.14);
+}
+.dark .stage { background-color: rgb(var(--stage) / 0.24); }
+
+.stage-win {
+    position: absolute;
+    left: 9%;
+    top: 14%;
+    right: -12%;
+    bottom: -16%;
+    overflow: hidden;
+    border-radius: 10px 0 0 0;
+    border: 1px solid var(--hairline);
+    background-color: rgb(var(--surface));
+    box-shadow: var(--shadow-soft);
+}
+.stage-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    padding: 0 9px;
+    border-bottom: 1px solid var(--hairline);
+    background-color: rgb(var(--surface));
+}
+.stage-bar i { width: 6px; height: 6px; border-radius: 50%; background-color: rgb(var(--ink-dim) / 0.5); }
+.stage-win img {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 18px);
+    object-fit: cover;
+    object-position: left top;
+}
+.stage-fb {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 1.25rem;
+}
+.stage-title {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: rgb(var(--ink));
+    text-wrap: balance;
+}
+
+/* ===== Pills ===== */
 .tag-pill {
-    @apply inline-block px-3 py-1 rounded-full text-xs font-medium
-           bg-indigo-50 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300
-           border border-indigo-100 dark:border-indigo-800
-           transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-800/50
+    @apply inline-block rounded-md px-2 py-0.5 text-xs font-semibold no-underline transition-colors;
+    color: rgb(var(--ink-soft));
+    border: 1px solid var(--hairline);
 }
 
-/* ===== NEW: Post meta (date, reading time) ===== */
+a:hover > .tag-pill {
+    color: rgb(var(--primary-ink));
+    border-color: rgb(var(--primary) / 0.5);
+}
+
 .post-meta {
-    @apply inline-flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500
+    @apply inline-flex items-center gap-1 text-xs text-ink-dim;
 }
 
+/* ===== Article typography (blog posts + content pages) ===== */
+.prose-post {
+    @apply break-words text-ink-soft;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+}
+
+/* Reading measure: text holds ~68ch; code, images and tables use the full column. */
+.prose-post > :is(p, ul, ol, h1, h2, h3, h4, blockquote) { max-width: 56ch; }
+.prose-post :is(p, li, blockquote) { text-wrap: pretty; }
+
+.prose-post > * + * { margin-top: 1.25rem; }
+
+.prose-post h1, .prose-post h2, .prose-post h3, .prose-post h4 {
+    @apply text-ink;
+    line-height: 1.25;
+    scroll-margin-top: 110px;
+}
+
+.prose-post h2 { @apply text-2xl md:text-3xl; margin-top: 2.75rem; }
+.prose-post h3 { @apply text-xl md:text-2xl; margin-top: 2.25rem; }
+.prose-post h4 { @apply text-lg; margin-top: 1.75rem; }
+.prose-post h1 { @apply text-3xl; margin-top: 2.75rem; }
+
+.prose-post a {
+    @apply font-medium underline underline-offset-4;
+    text-decoration-color: rgb(var(--primary) / 0.4);
+}
+
+.prose-post a:hover { text-decoration-color: currentColor; }
+
+.prose-post ul { @apply list-disc pl-6; }
+.prose-post ol { @apply list-decimal pl-6; }
+.prose-post li { margin-top: 0.4rem; }
+.prose-post li::marker { color: rgb(var(--primary)); }
+.prose-post strong { @apply text-ink; }
+
+.prose-post img {
+    @apply h-auto max-w-full rounded-xl;
+    border: 1px solid var(--hairline);
+}
+
+.prose-post hr { border-color: var(--hairline); margin: 2.5rem 0; }
+
+.prose-post blockquote {
+    @apply rounded-xl px-6 py-4 text-ink-soft;
+    background-color: rgb(var(--primary) / 0.07);
+    border: 1px solid var(--hairline);
+}
+
+.prose-post blockquote > * + * { margin-top: 0.75rem; }
+
+.prose-post table {
+    @apply block w-full overflow-x-auto rounded-xl text-sm;
+    border: 1px solid var(--hairline);
+}
+
+.prose-post th, .prose-post td {
+    @apply px-3 py-2 text-left;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.prose-post th { @apply font-semibold text-ink; background-color: rgb(var(--primary) / 0.07); }
+
+/* Inline code */
+.prose-post :not(pre) > code {
+    @apply rounded-md px-1.5 py-0.5 font-mono text-[0.88em];
+    background-color: rgb(var(--primary) / 0.1);
+    color: rgb(var(--primary-ink));
+    word-break: break-word;
+}
+
+/* Code blocks */
+.prose-post pre {
+    @apply min-w-0 overflow-auto rounded-xl p-4 font-mono text-[0.85rem];
+    line-height: 1.7;
+    border: 1px solid var(--hairline);
+    background-color: var(--code-bg) !important;
+}
+
+.prose-post pre code { @apply font-mono; }
+
+.prose-post .highlight {
+    @apply relative;
+}
+
+.chroma, .bg { background-color: var(--code-bg) !important; }
+
+.copy-code-btn {
+    @apply cursor-pointer border-0 opacity-0 transition-opacity;
+    background-color: rgb(255 255 255 / 0.12) !important;
+    color: #e6e3f2 !important;
+    backdrop-filter: blur(6px);
+}
+
+.copy-code-btn:hover { background-color: rgb(255 255 255 / 0.22) !important; }
+.highlight:hover .copy-code-btn, pre:hover > .copy-code-btn, .copy-code-btn:focus-visible { opacity: 1; }
+
+/* Table of contents */
+#TableOfContents ul { @apply list-none pl-0; }
+#TableOfContents ul ul { @apply pl-4; }
+#TableOfContents li { margin: 0; }
+#TableOfContents a {
+    @apply block py-1.5 text-sm font-medium text-ink-soft no-underline;
+}
+#TableOfContents a:hover { @apply text-primary-ink; }
+
+/* ===== Nav ===== */
+.nav-link {
+    @apply rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft no-underline transition-colors;
+}
+
+.nav-link:hover { color: rgb(var(--ink)); background-color: var(--hover-glass); }
+.nav-link.is-active { color: rgb(var(--ink)); background-color: rgb(var(--primary) / 0.12); }
+
+}
+
+/* ===== Entrance ===== */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rise-2 { animation-delay: 0.08s; }
+.rise-3 { animation-delay: 0.16s; }
+.rise-4 { animation-delay: 0.24s; }
+
+/* ===== Syntax highlighter: monokai ===== */
 /* syntax highlighter: monokai */
 
 /* Background */ .bg { color: #f8f8f2; background-color: #272822 }
@@ -287,3 +502,22 @@ thead {
 /* GenericTraceback */ .chroma .gt {  }
 /* GenericUnderline */ .chroma .gl {  }
 /* TextWhitespace */ .chroma .w {  }
+
+/* heading permalink icon, appears on hover in posts */
+.heading-anchor {
+    position: absolute;
+    margin-left: -1.6rem;
+    padding-right: 0.5rem;
+    opacity: 0;
+    color: rgb(var(--primary));
+    text-decoration: none;
+    transition: opacity 0.15s;
+}
+.heading-anchor svg { width: 1rem; height: 1rem; }
+.prose-post h1, .prose-post h2, .prose-post h3 { position: relative; }
+.prose-post h1:hover .heading-anchor, .prose-post h2:hover .heading-anchor, .prose-post h3:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
+@media (max-width: 767px) { .heading-anchor { display: none; } }
+
+/* Code comments: Hugo inlines the monokai colours (noClasses), so match the inline value.
+   Lifted from #75715e to pass 4.5:1 on both code backgrounds. */
+.prose-post [style*="75715e"] { color: #a09c86 !important; }

@@ -1,7 +1,5 @@
 {{ $site := .Site }}
 
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 
 {{ $title := print .Title " | " .Site.Title }}
 {{ if eq .Title "Blog" }}{{ $title = printf "%s%s%s" .Site.Params.blog_tagline " | " .Site.Title }}{{ end }}

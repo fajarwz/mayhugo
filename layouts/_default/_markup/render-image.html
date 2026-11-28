@@ -1,0 +1,19 @@
+{{- /*
+  Markdown images in posts: use the page-bundle image when there is one, serve a resized WebP
+  with explicit width and height (no layout shift), and lazy-load. GIF, SVG, external and
+  unmatched images fall through unchanged.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $isLocal := and (not (urls.Parse $dest).Scheme) (not (hasPrefix $dest "/")) (not (hasPrefix $dest "//")) -}}
+{{- $res := "" -}}
+{{- if $isLocal -}}
+  {{- $res = .Page.Resources.GetMatch (strings.TrimPrefix "./" $dest) -}}
+{{- end -}}
+{{- $ext := lower (path.Ext $dest) -}}
+{{- if and $res (in (slice ".png" ".jpg" ".jpeg" ".webp") $ext) -}}
+  {{- $w := cond (gt $res.Width 1200) 1200 $res.Width -}}
+  {{- $img := $res.Resize (printf "%dx webp q80" $w) -}}
+  <img src="{{ $img.RelPermalink }}" alt="{{ .Text }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- else -}}
+  <img src="{{ $dest | safeURL }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- end -}}

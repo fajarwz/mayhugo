@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html id="html" lang="{{ .Site.LanguageCode }}">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         {{- partial "head-script.html" . -}}
         {{- partial "meta.html" . -}}
         {{- partial "links.html" . -}}
     </head>
-    <body id="body" class="grid grid-cols-1 justify-between no-transition" style="min-height: 100vh;">
+    <body id="body" class="grid min-h-screen grid-cols-1 grid-rows-[auto_1fr_auto] no-transition">
         {{- partial "gtm-noscript.html" . -}}
         {{- partial "header.html" . -}}
-        <main>
+        <main class="min-w-0">
         {{- block "main" . }}{{- end }}
         </main>
         {{- partial "footer.html" . -}}

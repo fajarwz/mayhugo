@@ -1,73 +1,45 @@
-{{ $site := .Site }}
+{{ $p := .page }}
+{{ $level := .level | default 2 }}
+{{ $site := $p.Site }}
 {{ $thumb := "" }}
-<div class="glass-card overflow-hidden flex flex-col h-full group">
+{{ with $p.Resources.GetMatch ($p.Params.featured_image | default "none-x") }}
+  {{ $thumb = .Fill "640x360 webp" }}
+{{ else }}
+  {{ with resources.Get $site.Params.default_image }}
+    {{ $thumb = .Fill "640x360 webp" }}
+  {{ end }}
+{{ end }}
+{{ $dateFormat := $site.Params.dateFormat | default "Jan 2, 2006" }}
+{{ $sum := $p.Summary | plainify | htmlUnescape | strings.TrimRight ". " }}
+{{ if $p.Truncated }}{{ $sum = printf "%s…" $sum }}{{ end }}
 
-  <!-- image  -->
-  <div class="overflow-hidden">
-    {{ if isset .Params "featured_image" }}  
-      {{- with .Resources.GetMatch (.Params.featured_image) -}}
-        {{- $thumb = .Resize "x200 webp" -}}
-      {{ end }}
-    {{ else }}
-      {{ with resources.Get ($site.Params.default_image) }}
-        {{ $thumb = .Resize "x200 webp" }}
-      {{ end }}
-    {{ end }}
-
-    <a href="{{ .RelPermalink }}">
-      <img data-src="{{- $thumb.RelPermalink -}}" class="lozad object-cover w-full group-hover:scale-105 transition-transform duration-500" alt="{{ .Title }}'s featured image" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
-    </a>
+<article class="card is-link group relative flex h-full flex-col overflow-hidden">
+  {{ with $thumb }}
+  <div class="overflow-hidden" style="aspect-ratio: 16 / 9;">
+    <img data-src="{{ .RelPermalink }}" class="lozad h-full w-full object-cover" alt="" width="{{ .Width }}" height="{{ .Height }}">
   </div>
+  {{ end }}
 
-  <!-- body  -->
-  <div class="p-5 flex-1 flex flex-col">
-
-    <!-- tags  -->
-    <ul class="flex flex-wrap justify-start list-none pl-0 mb-3">
-      {{ $tags := .Params.tags }} 
-      {{ $all_tags := .Site.Taxonomies.tags }} 
-
-      {{ with $tags }}
-        {{ range $all_tags }}
-          {{ if in $tags .Page.Title }}
-            <li class="m-0.5">
-              <a href="{{ .Page.Permalink }}" title="{{ .Page.Title }}" class="no-underline">
-                <span class="tag-pill">{{ .Page.Title }}</span>
-              </a>
-            </li>
-          {{ end }}
+  <div class="flex flex-1 flex-col p-5">
+    {{ with $p.Params.tags }}
+    <ul class="relative z-10 m-0 mb-3 flex list-none flex-wrap gap-1.5 p-0">
+      {{ range first 3 . }}
+        {{ with $site.GetPage (printf "/tags/%s" (. | urlize)) }}
+          <li><a href="{{ .Permalink }}" aria-label="Posts tagged {{ .Title }}" class="no-underline"><span class="tag-pill">{{ .Title }}</span></a></li>
         {{ end }}
       {{ end }}
     </ul>
+    {{ end }}
 
-    <!-- title  -->
-    <a href="{{ .RelPermalink }}" class="text-slate-900 dark:text-slate-50 no-underline hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-      <h3 class="text-xl font-bold leading-snug mb-2">{{ .Title }}</h3>
-    </a>
+    <h{{ $level }} class="mb-2 text-lg font-bold leading-snug text-ink">
+      <a href="{{ $p.RelPermalink }}" class="text-ink no-underline after:absolute after:inset-0 after:content-[''] group-hover:text-primary-ink">{{ $p.Title }}</a>
+    </h{{ $level }}>
 
-    <!-- summary  -->
-    <p class="mb-3 text-slate-600 dark:text-slate-400 text-sm leading-relaxed flex-1">
-      {{- if .Truncated -}} 
-        {{- printf "%s%s" .Summary "..." -}} 
-      {{ else }}
-        {{- .Summary -}}
-      {{ end }}
-    </p>
+    <p class="mb-4 flex-1 text-sm leading-relaxed text-ink-dim">{{ $sum }}</p>
 
-    <!-- published date + reading time  -->
-    <div class="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500 mt-auto">
-      {{ $dateTime := .Lastmod.Format "2006-01-02" }}
-      {{ $dateFormat := .Site.Params.dateFormat | default "Jan 2, 2006" }}
-      <span class="post-meta">
-        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <time class="post-meta" datetime="{{ $dateTime }}">{{ .Lastmod.Format $dateFormat }}</time>
-      </span>
-      <span class="post-meta">
-        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        {{ .ReadingTime }} min read
-      </span>
+    <div class="mt-auto flex items-center gap-4">
+      <span class="post-meta"><i data-feather="calendar" class="h-3 w-3"></i><time datetime="{{ $p.Lastmod.Format "2006-01-02" }}">{{ $p.Lastmod.Format $dateFormat }}</time></span>
+      <span class="post-meta"><i data-feather="clock" class="h-3 w-3"></i>{{ $p.ReadingTime }} min read</span>
     </div>
-
   </div>
-
-</div>
+</article>

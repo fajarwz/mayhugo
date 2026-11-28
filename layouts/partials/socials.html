@@ -1,13 +1,11 @@
-<div class="flex flex-row justify-center">
-  <ul class="flex flex-wrap list-none mb-0 pl-0">
-    {{ range .Site.Data.social.social_icons }}
-      {{- if isset $.Site.Author .id }}
-        <li class="m-3">
-<a href="{{ printf .url (index $.Site.Author .id) }}" class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="{{ .title }}" target="_blank" rel="noopener">
-            <i data-feather="{{ .icon }}"></i>
-          </a>
-        </li>
-      {{- end -}}
-    {{ end }}
-  </ul>
-</div>
+<ul class="m-0 flex list-none flex-wrap gap-1 p-0">
+  {{ range .Site.Data.social.social_icons }}
+    {{- if isset $.Site.Author .id }}
+      <li>
+        <a href="{{ printf .url (index $.Site.Author .id) }}" class="flex h-11 w-11 items-center justify-center rounded-xl text-ink-dim no-underline transition-colors hover:bg-primary/10 hover:text-primary-ink" title="{{ .title }}" aria-label="{{ .title }}" target="_blank" rel="noopener">
+          <i data-feather="{{ .icon }}" class="h-[18px] w-[18px]"></i>
+        </a>
+      </li>
+    {{- end -}}
+  {{ end }}
+</ul>

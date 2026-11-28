@@ -1,14 +1,16 @@
 {{ define "main" }}
-  <div class="container">
-    <h2 class="mb-11">
-      {{ .Name }} 
-      {{ partial "badges/titletag.html" "Tag" }}
-    </h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-      {{ range (.Paginate (.Pages.ByPublishDate.Reverse)).Pages }}
-        {{ partial "cards/post.html" . }}
-      {{ end }}
+  <section class="pb-6 pt-10 md:pt-16">
+    <div class="wrap">
+      <div class="mb-10 max-w-2xl">
+        <h1 class="section-title mb-3 !text-4xl md:!text-5xl">{{ .Name }}</h1>
+        <p class="m-0 text-ink-dim">{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }} tagged “{{ .Name }}”.</p>
+      </div>
+      <div class="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {{ range (.Paginate (.Pages.ByPublishDate.Reverse)).Pages }}
+          {{ partial "cards/post.html" (dict "page" . "level" 2) }}
+        {{ end }}
+      </div>
+      {{ partial "paginator.html" . }}
     </div>
-    {{ partial "paginator.html" . }}
-  </div>
+  </section>
 {{ end }}

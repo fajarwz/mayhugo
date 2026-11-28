@@ -1,16 +1,17 @@
 {{ define "main" }}
-  <div class="container">
-    <div class="flex flex-col sm:flex-row mb-11 justify-between">
-      <h2 id="search-title">
-        {{ .Name }} 
-      </h2>
-      <div class="mb-4">
+  <section class="pb-6 pt-10 md:pt-16">
+    <div class="wrap">
+      <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <h1 id="search-title" class="section-title !text-4xl md:!text-5xl">{{ .Name }}</h1>
+        </div>
         {{ partial "search-form.html" . }}
       </div>
+      <div id="results" class="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <p class="text-ink-dim">Type something above to search all posts.</p>
+      </div>
     </div>
-    <div id="results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-      Search results would be here.
-    </div>
-  </div>
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script>
   {{ partial "search-index.html" . }}
 {{ end }}
